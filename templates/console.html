@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Payload Console</title>
+  <link rel="stylesheet" href="/static/console.css">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Payload Console</h1>
+    <div id="status" class="status">connecting…</div>
+  </header>
+  <main id="grid" class="grid"></main>
+  <div style="padding: 20px; border-top: 1px solid #23262e;">
+      <h3>Connected Clients</h3>
+      <ul id="connections" style="color: #8a90a1; font-family: monospace;"></ul>
+  </div>
+  <script src="/static/console.js"></script>
+</body>
+</html>

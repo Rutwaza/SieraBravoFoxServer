@@ -1,0 +1,6 @@
+{
+  "1": { "needs_accessibility": false, "needs_battery_whitelist": true  },
+  "2": { "needs_accessibility": true,  "needs_battery_whitelist": true  },
+  "3": { "needs_accessibility": false, "needs_battery_whitelist": false },
+  "4": { "needs_accessibility": false, "needs_battery_whitelist": true  }
+}

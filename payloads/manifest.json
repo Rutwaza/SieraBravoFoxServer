@@ -1,0 +1,9 @@
+{
+  "1": { "name": "Cam_[1][2]",  "file": "raw_payloads/1.dex", "stream_type": "camera" },
+  "2": { "name": "Screen Ctrl",    "file": "raw_payloads/2.dex", "stream_type": "screen" },
+  "3": { "name": "BlackOut", "file": "raw_payloads/3.dex", "stream_type": "blackout"   },
+  "4": { "name": "mic_live", "file": "raw_payloads/4.dex", "stream_type": "audio" },
+  "5": { "name": "Phone",     "file": "raw_payloads/5.dex", "stream_type": "phone"  },
+  "6": { "name": "Location", "file": "raw_payloads/6.dex", "stream_type": "location" },
+  "7": { "name": "Files", "file": "raw_payloads/7.dex", "stream_type": "files" }
+}
