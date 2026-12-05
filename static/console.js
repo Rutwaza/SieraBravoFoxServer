@@ -262,101 +262,117 @@ function activate(p, card, body) {
     document.getElementById(`btn-stop-${p.slot}`).onclick = async () => {
       await fetch(`/api/v1/blackout/stop/${p.slot}`, { method: 'POST' });
     };
-  } else if (p.stream_type === 'phone') {
+        } else if (p.stream_type === 'phone') {
     body.innerHTML = `
-      <div style="padding: 15px; color: #fff; display: flex; flex-direction: column; gap: 15px;">
+      <div style="padding: 15px; color: #fff; display: flex; flex-direction: column; gap: 12px; height: 100%; overflow-y: auto;">
         
-        <!-- CALL -->
-        <div style="display: flex; gap: 10px;">
-          <input type="text" id="phone-call-${p.slot}" placeholder="Phone number" style="flex: 1; padding: 8px; border-radius: 4px; border: 1px solid #333; background: #000; color: #fff;">
-          <button id="btn-call-${p.slot}" class="primary">Call</button>
+        <div style="display: flex; gap: 8px;">
+          <input type="tel" id="call-num-${p.slot}" placeholder="Number to call" style="flex: 1; padding: 8px; background: #000; color: #fff; border: 1px solid #333; border-radius: 4px;">
+          <button id="btn-call-${p.slot}" class="primary" style="padding: 8px 16px;">Call</button>
         </div>
 
-        <!-- SMS -->
-        <div style="display: flex; flex-direction: column; gap: 5px;">
-          <input type="text" id="phone-sms-to-${p.slot}" placeholder="To Number" style="padding: 8px; border-radius: 4px; border: 1px solid #333; background: #000; color: #fff;">
-          <div style="display: flex; gap: 10px;">
-            <input type="text" id="phone-sms-msg-${p.slot}" placeholder="Message" style="flex: 1; padding: 8px; border-radius: 4px; border: 1px solid #333; background: #000; color: #fff;">
-            <button id="btn-sms-${p.slot}" class="primary">Send</button>
+        <div style="display: flex; flex-direction: column; gap: 6px;">
+          <input type="tel" id="sms-to-${p.slot}" placeholder="To number" style="padding: 8px; background: #000; color: #fff; border: 1px solid #333; border-radius: 4px;">
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="sms-msg-${p.slot}" placeholder="Message" style="flex: 1; padding: 8px; background: #000; color: #fff; border: 1px solid #333; border-radius: 4px;">
+            <button id="btn-sms-${p.slot}" class="primary" style="padding: 8px 16px;">Send</button>
           </div>
         </div>
 
-        <!-- USSD -->
-        <div style="display: flex; gap: 10px;">
-          <input type="text" id="phone-ussd-${p.slot}" placeholder="*144*1*3*2#" style="flex: 1; padding: 8px; border-radius: 4px; border: 1px solid #333; background: #000; color: #fff;">
-          <button id="btn-ussd-${p.slot}" class="primary">Dial USSD</button>
+        <div style="display: flex; gap: 8px;">
+          <input type="text" id="ussd-code-${p.slot}" placeholder="*144#" style="flex: 1; padding: 8px; background: #000; color: #fff; border: 1px solid #333; border-radius: 4px;">
+          <button id="btn-ussd-${p.slot}" class="primary" style="padding: 8px 16px;">USSD</button>
         </div>
 
-        <!-- LOGS -->
-        <div style="display: flex; gap: 10px;">
-          <button id="btn-logs-${p.slot}" style="flex: 1; padding: 8px; background: #333; color: #fff; border: none; border-radius: 4px;">Get Call Logs</button>
-          <button id="btn-smslist-${p.slot}" style="flex: 1; padding: 8px; background: #333; color: #fff; border: none; border-radius: 4px;">Get SMS List</button>
+        <div id="ussd-reply-row-${p.slot}" style="display: none; flex-direction: column; gap: 6px; padding: 10px; background: #1a3a1a; border: 1px solid #2a5a2a; border-radius: 4px;">
+          <div style="font-size: 11px; color: #6ddc8a;">USSD Prompt — reply:</div>
+          <div style="display: flex; gap: 8px;">
+            <input type="text" id="ussd-reply-${p.slot}" placeholder="PIN" style="flex: 1; padding: 8px; background: #000; color: #fff; border: 1px solid #333; border-radius: 4px;">
+            <button id="btn-ussd-reply-${p.slot}" class="primary" style="padding: 8px 16px;">Send</button>
+          </div>
         </div>
 
-        <!-- OUTPUT CONSOLE -->
-        <div id="phone-log-${p.slot}" style="background: #111; padding: 15px; border-radius: 4px; height: 200px; overflow-y: auto; font-family: monospace; font-size: 12px; white-space: pre-wrap;">
-          Ready...
-        </div>
-        
-        <!-- USSD REPLY (Hidden by default) -->
-        <div id="ussd-reply-area-${p.slot}" style="display: none; gap: 10px;">
-          <input type="text" id="ussd-reply-${p.slot}" placeholder="Enter USSD option (e.g. 3)" style="flex: 1; padding: 8px; border-radius: 4px; border: 1px solid #333; background: #000; color: #fff;">
-          <button id="btn-ussd-reply-${p.slot}" class="primary">Send Reply</button>
+        <div style="display: flex; gap: 8px;">
+          <button id="btn-logs-${p.slot}" style="flex: 1; padding: 8px; background: #333; color: #fff; border: none; border-radius: 4px; cursor: pointer;">📞 Call Logs</button>
+          <button id="btn-sms-list-${p.slot}" style="flex: 1; padding: 8px; background: #333; color: #fff; border: none; border-radius: 4px; cursor: pointer;">💬 SMS Inbox</button>
         </div>
 
+        <div id="phone-log-${p.slot}" style="flex: 1; min-height: 200px; background: #0a0a0a; padding: 12px; border-radius: 4px; overflow-y: auto; font-family: monospace; font-size: 12px; color: #b8c0d0;">
+          <div style="text-align: center; color: #555;">Ready...</div>
+        </div>
       </div>
     `;
 
-    const apiCall = async (action, payload) => {
-      await fetch(`/api/v1/phone/${p.slot}/${action}`, {
-        method: 'POST', headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify(payload)
-      });
+    const ws = new WebSocket(`ws://${window.location.host}/ws/stream/${p.slot}`);
+    const logEl = document.getElementById(`phone-log-${p.slot}`);
+    let outputBuffer = [];
+
+    const appendRaw = (html) => {
+      outputBuffer.push(html);
+      if (outputBuffer.length > 100) outputBuffer.shift();
+      logEl.innerHTML = outputBuffer.join('');
+      logEl.scrollTop = logEl.scrollHeight;
     };
+
+    ws.onopen = () => appendRaw(`<div style="color:#6ddc8a;">[system] Connected to server</div>`);
+    ws.onclose = () => appendRaw(`<div style="color:#ff4444;">[system] Disconnected</div>`);
+
+    ws.onmessage = (e) => {
+      try {
+        const msg = JSON.parse(e.data);
+        
+        if (msg.type === "log") {
+          appendRaw(`<div style="color:#888; margin-top:4px;">${msg.data}</div>`);
+        } else if (msg.type === "sms_item") {
+          // Render a nice chat bubble
+          appendRaw(`
+            <div style="margin: 8px 0; padding: 10px; background: #1a1a1a; border-left: 3px solid #4a9eff; border-radius: 4px;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 4px;">
+                <span style="color: #4a9eff; font-weight: bold;">${msg.from}</span>
+                <span style="color: #666; font-size: 11px;">${msg.date}</span>
+              </div>
+              <div style="color: #ddd; white-space: pre-wrap;">${msg.body}</div>
+            </div>
+          `);
+        } else if (msg.type === "call_item") {
+          // Render a nice call log row
+          const typeColor = msg.call_type === "IN" ? "#6ddc8a" : msg.call_type === "OUT" ? "#4a9eff" : "#ff4444";
+          appendRaw(`
+            <div style="display: flex; justify-content: space-between; padding: 6px 8px; border-bottom: 1px solid #222; font-size: 12px;">
+              <span style="color: ${typeColor}; font-weight: bold;">[${msg.call_type}]</span>
+              <span style="color: #fff; flex: 1; margin-left: 10px;">${msg.number}</span>
+              <span style="color: #666;">${msg.date}</span>
+            </div>
+          `);
+        }
+      } catch (err) {}
+    };
+
+    const sendCmd = (obj) => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(obj)); };
 
     document.getElementById(`btn-call-${p.slot}`).onclick = () => {
-      const num = document.getElementById(`phone-call-${p.slot}`).value;
-      apiCall('call', { number: num });
+      const n = document.getElementById(`call-num-${p.slot}`).value.trim();
+      if (n) sendCmd({ type: "call", number: n });
     };
-
     document.getElementById(`btn-sms-${p.slot}`).onclick = () => {
-      const to = document.getElementById(`phone-sms-to-${p.slot}`).value;
-      const msg = document.getElementById(`phone-sms-msg-${p.slot}`).value;
-      apiCall('sms', { number: to, message: msg });
+      sendCmd({ type: "sms", number: document.getElementById(`sms-to-${p.slot}`).value.trim(), message: document.getElementById(`sms-msg-${p.slot}`).value });
     };
-
     document.getElementById(`btn-ussd-${p.slot}`).onclick = () => {
-      const code = document.getElementById(`phone-ussd-${p.slot}`).value;
-      apiCall('ussd', { code: code });
+      const c = document.getElementById(`ussd-code-${p.slot}`).value.trim();
+      if (c) sendCmd({ type: "ussd", code: c });
     };
-
-    document.getElementById(`btn-logs-${p.slot}`).onclick = () => apiCall('get_logs', {});
-    document.getElementById(`btn-smslist-${p.slot}`).onclick = () => apiCall('get_sms', {});
-
     document.getElementById(`btn-ussd-reply-${p.slot}`).onclick = () => {
-      const reply = document.getElementById(`ussd-reply-${p.slot}`).value;
-      apiCall('ussd_reply', { text: reply });
-      document.getElementById(`ussd-reply-area-${p.slot}`).style.display = 'none';
+      const r = document.getElementById(`ussd-reply-${p.slot}`).value.trim();
+      if (r) {
+        sendCmd({ type: "ussd_reply", text: r });
+        document.getElementById(`ussd-reply-${p.slot}`).value = "";
+        document.getElementById(`ussd-reply-row-${p.slot}`).style.display = 'none';
+      }
     };
+    document.getElementById(`btn-logs-${p.slot}`).onclick = () => { outputBuffer = []; sendCmd({ type: "get_logs" }); };
+    document.getElementById(`btn-sms-list-${p.slot}`).onclick = () => { outputBuffer = []; sendCmd({ type: "get_sms" }); };
 
-    // Poll for text responses from the phone
-    let stopped = false;
-    const tick = async () => {
-      if (stopped) return;
-      try {
-        const r = await (await fetch(`/api/v1/stream/${p.slot}/text`)).json();
-        const logEl = document.getElementById(`phone-log-${p.slot}`);
-        logEl.textContent = r.lines.map(l => l.line).join('\n');
-        logEl.scrollTop = logEl.scrollHeight;
-
-        // Show USSD input if the phone asks for it
-        if (logEl.textContent.includes("Reply:")) {
-          document.getElementById(`ussd-reply-area-${p.slot}`).style.display = 'flex';
-        }
-      } catch {}
-      setTimeout(tick, 1000);
-    };
-    
+    entry.active = { stop: () => ws.close() };
   } else if (p.stream_type === 'location') {
     body.innerHTML = `
       <div style="padding: 15px; display: flex; flex-direction: column; gap: 10px; height: 100%;">
